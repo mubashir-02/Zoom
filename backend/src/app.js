@@ -1,4 +1,4 @@
-require('dotenv').config();
+import 'dotenv/config';
 import express from "express";
 
 import {createServer} from "node:http";
@@ -21,7 +21,7 @@ app.get("/home",(req,res)=>{
     res.send("Hello World");
 })
 server.listen(app.get("port"), async() => {
-  const connectionDb = await mongoose.connect(process.env.MONGODB_URI);
+  await mongoose.connect(process.env.MONGO_URL);
   console.log("Database connected successfully");
   console.log("Server is running on port 8000");
 });
