@@ -24,7 +24,7 @@ function Landing() {
 
                     <p>Cover a distance by Apna Video Call</p>
                     <div className="" role="button">
-                        <Link to="/home"> Get Started </Link>
+                        <Link to="/auth"> Get Started </Link>
                     </div>
                 </div>
                 <div>
