@@ -20,6 +20,9 @@ const login = async (req, res) => {
             await user.save();
             res.status(httpStatus.OK).json({message: "Login successful", token});
         }
+        else {
+            return res.status(httpStatus.UNAUTHORIZED).json({message: "Invalid password"});
+        }
     }
     catch (error) {
         res.status(httpStatus.INTERNAL_SERVER_ERROR).json({message: "something went wrong"});
