@@ -12,7 +12,8 @@ import Grid from '@mui/material/Grid';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import Typography from '@mui/material/Typography';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
-
+import { AuthContext } from '../contexts/AuthContext';
+import Snackbar from '@mui/material/Snackbar';
 
 
 // TODO remove, this demo shouldn't need to reset the theme.
@@ -21,14 +22,47 @@ const defaultTheme = createTheme();
 
 export default function Authentication() {
 
-    const[username, setUsername] = React.useState();
-    const[password, setPassword] = React.useState();
-    const[name, setName] = React.useState();
-    const[error, setError] = React.useState();
+    const[username, setUsername] = React.useState("");
+    const[password, setPassword] = React.useState("");
+    const[name, setName] = React.useState("");
+    const[error, setError] = React.useState("");
     const[message, setMessage] = React.useState();
 
     const [formState, setFormState] = React.useState(0);
     const[open, setOpen] = React.useState(false);
+
+    const {handleRegister, handleLogin} = React.useContext(AuthContext);
+
+
+    let handleAuth = async() =>{
+        try {
+            if(formState === 0){
+                let result = await handleLogin(username,password);
+                console.log(result);
+                setMessage(result);
+                setOpen(true);
+                setPassword("");
+                setError("");
+                setUsername("");
+            }
+            if(formState === 1){
+                let message = await handleRegister(name,username,password);
+                console.log(message);
+                setMessage(message);
+                setOpen(true);
+                setFormState(0);
+                setPassword("");
+                setError("");
+                setUsername("");
+
+            }
+        }
+        catch(err) {
+            setError(err.response.data.message);
+            
+        }
+
+    }
   
 
   return (
@@ -81,6 +115,7 @@ export default function Authentication() {
                         id="fullName"
                         label="Full Name"
                         name="fullName"
+                        value={name}
                         autoFocus
                         onChange={(e) => setName(e.target.value)}
                     />
@@ -92,7 +127,8 @@ export default function Authentication() {
                 fullWidth
                 id="username"
                 label="Username"
-                name="username"     
+                name="username"   
+                value={username}
                 autoFocus
                 onChange={(e) => setUsername(e.target.value)}
               />
@@ -103,21 +139,20 @@ export default function Authentication() {
                 name="password"
                 label="Password"
                 type="password"
+                value={password}
                 id="password"
                 onChange={(e) => setPassword(e.target.value)}
               
               />
-              <FormControlLabel
-                control={<Checkbox value="remember" color="primary" />}
-                label="Remember me"
-              />
+              <p style={{color:"red"}}> {error}</p>
               <Button
                 type="button"
                 fullWidth
                 variant="contained"
                 sx={{ mt: 3, mb: 2 }}
+                onClick={handleAuth}
               >
-                Sign In
+                {formState === 0 ? "Login" : "Register"}
               </Button>
               
               
@@ -125,6 +160,12 @@ export default function Authentication() {
           </Box>
         </Grid>
       </Grid>
+      <Snackbar
+        open={open}
+        autoHideDuration={4000}
+        onClose={() => setOpen(false)}
+        message={message}
+      />
     </ThemeProvider>
   );
 }
